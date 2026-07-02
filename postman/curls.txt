@@ -1,0 +1,42 @@
+curl --request POST 'http://localhost:8080/api/ordens' \
+  --header 'Content-Type: application/json' \
+  --header 'Accept: application/json' \
+  --data '{
+    "numeroOrdem": "OP-2026-0001",
+    "produto": "Bobina laminada a quente",
+    "linhaProducao": "Laminacao 1",
+    "quantidadeToneladas": 120.5,
+    "prioridade": "ALTA",
+    "dataPrevistaConclusao": "2026-07-10"
+  }'
+
+curl --request GET 'http://localhost:8080/api/ordens?page=0&size=20' \
+  --header 'Accept: application/json'
+
+curl --request GET 'http://localhost:8080/api/ordens?numeroOrdem=OP-2026-0001&status=EM_PRODUCAO&linhaProducao=Laminacao%201&periodoInicio=2026-07-01&periodoFim=2026-07-31&page=0&size=20' \
+  --header 'Accept: application/json'
+
+curl --request GET 'http://localhost:8080/api/ordens/1' \
+  --header 'Accept: application/json'
+
+curl --request PUT 'http://localhost:8080/api/ordens/1/status' \
+  --header 'Content-Type: application/json' \
+  --header 'Accept: application/json' \
+  --data '{
+    "novoStatus": "CONCLUIDA",
+    "usuario": "maria.silva",
+    "justificativa": "Producao finalizada e aprovada pela qualidade"
+  }'
+
+curl --request POST 'http://localhost:8080/api/ordens/1/ocorrencias' \
+  --header 'Content-Type: application/json' \
+  --header 'Accept: application/json' \
+  --data '{
+    "tipo": "QUALIDADE",
+    "descricao": "Trinca identificada na borda da bobina",
+    "severidade": "ALTA",
+    "responsavel": "joao.souza"
+  }'
+
+curl --request PUT 'http://localhost:8080/api/ocorrencias/1/resolver' \
+  --header 'Accept: application/json'
