@@ -9,6 +9,7 @@ import br.com.siderurgica.enums.Severidade;
 import br.com.siderurgica.enums.StatusOrdem;
 import br.com.siderurgica.exception.ConflitoException;
 import br.com.siderurgica.exception.RegraNegocioException;
+import br.com.siderurgica.mapper.HistoricoStatusMapper;
 import br.com.siderurgica.mapper.OrdemProducaoMapper;
 import br.com.siderurgica.repository.HistoricoStatusRepository;
 import br.com.siderurgica.repository.OcorrenciaRepository;
@@ -22,6 +23,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -47,7 +49,12 @@ class OrdemProducaoServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new OrdemProducaoService(ordemRepository, ocorrenciaRepository, historicoRepository, new OrdemProducaoMapper());
+        service = new OrdemProducaoService(
+                ordemRepository,
+                ocorrenciaRepository,
+                historicoRepository,
+                new OrdemProducaoMapper(),
+                new HistoricoStatusMapper());
     }
 
     @Test
@@ -115,6 +122,23 @@ class OrdemProducaoServiceTest {
         assertEquals("Retrabalho autorizado", historicoCaptor.getValue().getJustificativa());
     }
 
+    @Test
+    void deveListarHistoricoDaOrdem() {
+        OrdemProducao ordem = ordem(StatusOrdem.CONCLUIDA);
+        HistoricoStatus historico = new HistoricoStatus();
+        historico.setId(20L);
+        historico.setOrdem(ordem);
+        historico.setStatusAnterior(StatusOrdem.EM_PRODUCAO);
+        historico.setStatusNovo(StatusOrdem.CONCLUIDA);
+        historico.setUsuario("ana");
+        historico.prePersist();
+        when(ordemRepository.findById(1L)).thenReturn(Optional.of(ordem));
+        when(historicoRepository.findByOrdemOrderByDataAlteracaoDesc(ordem))
+                .thenReturn(Collections.singletonList(historico));
+
+        assertEquals(20L, service.listarHistorico(1L).get(0).getId());
+    }
+
     private OrdemProducaoRequest novaOrdemRequest() {
         OrdemProducaoRequest request = new OrdemProducaoRequest();
         request.setNumeroOrdem("OP-001");
@@ -148,4 +172,3 @@ class OrdemProducaoServiceTest {
         return request;
     }
 }
-

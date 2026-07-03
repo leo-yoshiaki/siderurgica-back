@@ -17,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -70,6 +71,25 @@ class OcorrenciaServiceTest {
         assertEquals(Boolean.TRUE, service.resolver(10L).getResolvida());
     }
 
+    @Test
+    void deveListarOcorrenciasDaOrdem() {
+        OrdemProducao ordem = ordem();
+        Ocorrencia ocorrencia = new Ocorrencia();
+        ocorrencia.setId(10L);
+        ocorrencia.setOrdem(ordem);
+        ocorrencia.setTipo("QUALIDADE");
+        ocorrencia.setDescricao("Trinca");
+        ocorrencia.setSeveridade(Severidade.ALTA);
+        ocorrencia.setResponsavel("ana");
+        ocorrencia.setResolvida(false);
+        ocorrencia.prePersist();
+        when(ordemService.buscarEntidade(1L)).thenReturn(ordem);
+        when(ocorrenciaRepository.findByOrdemOrderByDataRegistroDesc(ordem))
+                .thenReturn(Collections.singletonList(ocorrencia));
+
+        assertEquals(10L, service.listarPorOrdem(1L).get(0).getId());
+    }
+
     private OcorrenciaRequest novaOcorrenciaRequest() {
         OcorrenciaRequest request = new OcorrenciaRequest();
         request.setTipo("QUALIDADE");
@@ -91,4 +111,3 @@ class OcorrenciaServiceTest {
         return ordem;
     }
 }
-

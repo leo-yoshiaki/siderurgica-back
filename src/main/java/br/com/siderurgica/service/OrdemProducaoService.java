@@ -1,6 +1,7 @@
 package br.com.siderurgica.service;
 
 import br.com.siderurgica.dto.AlterarStatusRequest;
+import br.com.siderurgica.dto.HistoricoStatusResponse;
 import br.com.siderurgica.dto.OrdemProducaoRequest;
 import br.com.siderurgica.dto.OrdemProducaoResponse;
 import br.com.siderurgica.entity.HistoricoStatus;
@@ -10,6 +11,7 @@ import br.com.siderurgica.enums.StatusOrdem;
 import br.com.siderurgica.exception.ConflitoException;
 import br.com.siderurgica.exception.RecursoNaoEncontradoException;
 import br.com.siderurgica.exception.RegraNegocioException;
+import br.com.siderurgica.mapper.HistoricoStatusMapper;
 import br.com.siderurgica.mapper.OrdemProducaoMapper;
 import br.com.siderurgica.repository.HistoricoStatusRepository;
 import br.com.siderurgica.repository.OcorrenciaRepository;
@@ -21,6 +23,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class OrdemProducaoService {
@@ -29,15 +33,18 @@ public class OrdemProducaoService {
     private final OcorrenciaRepository ocorrenciaRepository;
     private final HistoricoStatusRepository historicoRepository;
     private final OrdemProducaoMapper mapper;
+    private final HistoricoStatusMapper historicoMapper;
 
     public OrdemProducaoService(OrdemProducaoRepository ordemRepository,
                                 OcorrenciaRepository ocorrenciaRepository,
                                 HistoricoStatusRepository historicoRepository,
-                                OrdemProducaoMapper mapper) {
+                                OrdemProducaoMapper mapper,
+                                HistoricoStatusMapper historicoMapper) {
         this.ordemRepository = ordemRepository;
         this.ocorrenciaRepository = ocorrenciaRepository;
         this.historicoRepository = historicoRepository;
         this.mapper = mapper;
+        this.historicoMapper = historicoMapper;
     }
 
     @Transactional
@@ -64,6 +71,15 @@ public class OrdemProducaoService {
     @Transactional(readOnly = true)
     public OrdemProducaoResponse buscarPorId(Long id) {
         return mapper.toResponse(buscarEntidade(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<HistoricoStatusResponse> listarHistorico(Long id) {
+        OrdemProducao ordem = buscarEntidade(id);
+        return historicoRepository.findByOrdemOrderByDataAlteracaoDesc(ordem)
+                .stream()
+                .map(historicoMapper::toResponse)
+                .collect(Collectors.toList());
     }
 
     @Transactional
@@ -112,4 +128,3 @@ public class OrdemProducaoService {
         historicoRepository.save(historico);
     }
 }
-

@@ -10,6 +10,9 @@ import br.com.siderurgica.repository.OcorrenciaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 public class OcorrenciaService {
 
@@ -32,6 +35,15 @@ public class OcorrenciaService {
         return mapper.toResponse(ocorrenciaRepository.save(ocorrencia));
     }
 
+    @Transactional(readOnly = true)
+    public List<OcorrenciaResponse> listarPorOrdem(Long ordemId) {
+        OrdemProducao ordem = ordemService.buscarEntidade(ordemId);
+        return ocorrenciaRepository.findByOrdemOrderByDataRegistroDesc(ordem)
+                .stream()
+                .map(mapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
     @Transactional
     public OcorrenciaResponse resolver(Long id) {
         Ocorrencia ocorrencia = ocorrenciaRepository.findById(id)
@@ -40,4 +52,3 @@ public class OcorrenciaService {
         return mapper.toResponse(ocorrenciaRepository.save(ocorrencia));
     }
 }
-

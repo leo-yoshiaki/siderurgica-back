@@ -2,6 +2,7 @@ package br.com.siderurgica.controller;
 
 import br.com.siderurgica.dto.AlterarStatusRequest;
 import br.com.siderurgica.dto.ErrorResponse;
+import br.com.siderurgica.dto.HistoricoStatusResponse;
 import br.com.siderurgica.dto.OcorrenciaRequest;
 import br.com.siderurgica.dto.OcorrenciaResponse;
 import br.com.siderurgica.dto.OrdemProducaoRequest;
@@ -33,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/ordens")
@@ -94,6 +96,30 @@ public class OrdemProducaoController {
         return ordemService.buscarPorId(id);
     }
 
+    @GetMapping("/{id}/ocorrencias")
+    @Operation(
+            summary = "Listar ocorrencias da ordem",
+            description = "Lista as ocorrencias vinculadas a uma ordem de producao.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Ocorrencias encontradas"),
+                    @ApiResponse(responseCode = "404", description = "Ordem nao encontrada", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            })
+    public List<OcorrenciaResponse> listarOcorrencias(@PathVariable Long id) {
+        return ocorrenciaService.listarPorOrdem(id);
+    }
+
+    @GetMapping("/{id}/historico")
+    @Operation(
+            summary = "Listar historico da ordem",
+            description = "Lista o historico de alteracoes de status vinculado a uma ordem de producao.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Historico encontrado"),
+                    @ApiResponse(responseCode = "404", description = "Ordem nao encontrada", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            })
+    public List<HistoricoStatusResponse> listarHistorico(@PathVariable Long id) {
+        return ordemService.listarHistorico(id);
+    }
+
     @PutMapping("/{id}/status")
     @Operation(
             summary = "Alterar status da ordem",
@@ -126,4 +152,3 @@ public class OrdemProducaoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ocorrenciaService.cadastrar(id, request));
     }
 }
-
